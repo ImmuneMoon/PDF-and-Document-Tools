@@ -72,6 +72,14 @@ You'll need:
 - **A virtual environment for each tool.** It keeps a tool's packages separate from everything else. [Python and Node Tool Environments](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments#5-create-a-virtual-environment) explains how, and why it matters, and its [Section 10](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments#10-a-layout-for-personal-tools) shows a folder layout for tools like these.
 - **Node.js** only for the Node example in Section 6.
 - **Google Chrome** (or Microsoft Edge) for Section 4, and **LibreOffice** for Section 5.
+  LibreOffice is free: open your web browser, click in the address bar at the top, type `libreoffice.org`, and press **Enter**, then use its download link and run the installer with its default choices (unsure of the link's label and each installer screen's wording).
+
+Things most sections need:
+
+- **Opening PowerShell in a folder.** In File Explorer, open the folder, click in the address bar at the top, type `powershell`, and press **Enter**. A PowerShell window opens in that folder. To open one anywhere instead, press the **Windows key**, type `powershell`, and press **Enter**.
+- **Saving code as a file.** When a step says "Save this as `name.py`", press the **Windows key**, type `notepad`, and press **Enter**. Paste the code, then choose **File** ▸ **Save as**. Go to the folder the step names, set **Save as type** to **All files**, type the file name exactly (such as `pdf_info.py`), and click **Save**. Without **All files**, Notepad can add `.txt` to the end of the name.
+- **Checking Python.** In PowerShell, type `py --version` and press **Enter**. It prints a line such as `Python 3.12.4`; 3.10 or higher is fine. If it says `py` **is not recognized**, Python isn't installed: [Python and Node Tool Environments](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments) shows how to install it.
+- **Copying a file's full path.** In File Explorer, hold **Shift**, right-click the file, and choose **Copy as path**. It copies the path with quotes around it, ready to paste.
 
 Before installing any package, it's worth a quick check that it's the real one. [Safer Package Installs for npm and pip](https://github.com/ImmuneMoon/Safer-Package-Installs-npm-and-pip) shows how.
 
@@ -101,10 +109,16 @@ A PDF made by a program (a Word export, a web page saved as PDF) contains real t
 
 ### 2.1 pypdf (Python)
 
+Do these steps in PowerShell, opened in your tool's folder: the one that holds its `.venv` folder (Before You Start shows how to open it). If the folder has no `.venv` yet, make one as in Section 3.1, step 1.
+
 1. Install it into your tool's virtual environment:
    ```powershell
    .\.venv\Scripts\python.exe -m pip install pypdf
    ```
+   This runs the virtual environment's own Python (`.\.venv\Scripts\python.exe`) and tells it to use pip (`-m pip`), Python's package installer, to download pypdf into that environment only.
+   - **Went well:** the last line starts with `Successfully installed` and names `pypdf`.
+   - **If you see** an error with `is not recognized`: PowerShell isn't in the tool's folder, or the folder has no `.venv`. Open PowerShell in the right folder, or make the `.venv` first (3.1).
+   - **The window:** keep it open for step 3.
 2. Save this as `pdf_info.py`:
    ```python
    import sys
@@ -116,10 +130,16 @@ A PDF made by a program (a Word export, a web page saved as PDF) contains real t
        text = page.extract_text() or ""
        print(f"Page {number}: {len(text)} characters")
    ```
+   Save it in the same folder as the `.venv` (Before You Start shows how, with Notepad).
 3. Run it:
    ```powershell
    .\.venv\Scripts\python.exe pdf_info.py "<your-folder>\input.pdf"
    ```
+   This runs the script with the virtual environment's Python and gives it your PDF's full path. Paste the path from **Copy as path** in place of `"<your-folder>\input.pdf"`, quotes and all: the quotes keep a path with spaces together.
+   - **Went well:** a line such as `12 pages`, then one line per page, such as `Page 1: 2350 characters`.
+   - **If you see** `No module named 'pypdf'`: pypdf went into a different Python. Run step 1 again in this folder.
+   - **If you see** `FileNotFoundError` or `No such file or directory`: the PDF's path is wrong. Copy it again with **Copy as path**.
+   - **The window:** can be closed once it's back at the prompt.
 
 Pages that report only a handful of characters are images. To keep the page's layout, such as columns lined up with spaces, use `page.extract_text(extraction_mode="layout")`.
 
@@ -131,9 +151,13 @@ pypdf isn't OCR software, and its own documentation says so: it can't read text 
 
 **Windows, with Git installed:** Git for Windows includes Xpdf's `pdftotext` inside **Git Bash**, where Git uses it to show PDF changes as text. (Git for Windows 2.56 includes it, but it may be missing from other versions, so check first.) Open **Git Bash** and run:
 
+To open Git Bash in the folder that holds your PDF: in File Explorer, open that folder, right-click an empty space in it, and choose **Open Git Bash here** (on Windows 11, it's under **Show more options**). Or press the **Windows key**, type `Git Bash`, and press **Enter** to open it in your user folder.
+
 ```bash
 pdftotext -v
 ```
+
+`pdftotext -v` asks the program for its version. It prints a line starting with `pdftotext version`, then a copyright line. If it says `command not found`, this Git doesn't include it: use the **Without Git** options below.
 
 If it prints a version, you have it. Then:
 
@@ -143,6 +167,8 @@ pdftotext -f 3 -l 5 -enc UTF-8 input.pdf pages-3-to-5.txt
 pdftotext -layout input.pdf -
 ```
 
+Each line is a separate example: run the one you need, with your PDF's name in place of `input.pdf` (in quotes if it has spaces). The first saves the whole PDF's text to `output.txt`, the second saves only pages 3 to 5, and the third prints the text in the window. The table explains each option.
+
 | Option | What it does |
 |---|---|
 | `-layout` | Keeps the page's layout, so columns and tables stay lined up |
@@ -150,13 +176,21 @@ pdftotext -layout input.pdf -
 | `-enc UTF-8` | Writes UTF-8 text, which keeps accented letters and symbols |
 | `-` as the output name | Prints the text in the terminal instead of saving a file |
 
+- **Went well:** the first two print nothing, and a new `.txt` file appears in the folder. The third fills the window with the PDF's text.
+- **If you see** an error that it couldn't open the file: the PDF isn't in this folder, or its name is spelled differently. Type `ls` and press **Enter** to list the folder's files, and copy the name exactly.
+- **The window:** can be closed once it's back at the `$` prompt.
+
 Git Bash's `pdftotext` isn't on the PATH in PowerShell. To use it there, find its Windows path from Git Bash, then call it by that path:
 
 ```bash
 cygpath -w "$(which pdftotext)"
 ```
 
+`which pdftotext` finds where Git Bash keeps the program, and `cygpath -w` turns that into a Windows path. It prints one line: a path ending in `pdftotext.exe`. In PowerShell, run the program by that path, in quotes, with `&` in front, such as `& "<the path it printed>" -layout input.pdf output.txt`.
+
 **Without Git, or on macOS and Linux:** get the **Xpdf command line tools** from xpdfreader.com, or Poppler's version: `brew install poppler` on macOS, or `sudo apt install poppler-utils` on Ubuntu and Debian.
+
+To reach xpdfreader.com: open your web browser, click in the address bar, type `xpdfreader.com`, and press **Enter**; the tools are on its download page (unsure of the link's label). `brew install` and `apt install` download and install a program with the system's package manager, in the Terminal app. `sudo` runs the install as an administrator, so it first asks `[sudo] password for <your-user>:`. Type your login password (nothing shows as you type) and press **Enter**. apt may then ask `Do you want to continue? [Y/n]`: `y` installs, `n` cancels. A finished install ends back at the prompt; run `pdftotext -v` to check it.
 
 ---
 
@@ -172,16 +206,26 @@ RapidOCR runs on the processor, with no account, internet service or graphics ca
 
 ### 3.1 Set up the tool
 
+Open PowerShell: press the **Windows key**, type `powershell`, and press **Enter**.
+
 1. Make a folder for it, with its own virtual environment:
    ```powershell
    mkdir C:\Tools\pdf-ocr
    cd C:\Tools\pdf-ocr
    py -m venv .venv
    ```
+   `mkdir` makes the folder, `cd` moves PowerShell into it, and `py -m venv .venv` makes a virtual environment in a new `.venv` folder inside it.
+   - **Went well:** `mkdir` prints a short table with the folder's name, `cd` prints nothing, and `py -m venv .venv` prints nothing after a few seconds. The prompt then reads `PS C:\Tools\pdf-ocr>`.
+   - **If you see** `already exists` after `mkdir`: the folder is there from before. That's fine: carry on with `cd`.
+   - **If you see** an error with `is not recognized` after `py`: Python isn't installed (Before You Start).
 2. Install the packages:
    ```powershell
    .\.venv\Scripts\python.exe -m pip install pymupdf rapidocr onnxruntime
    ```
+   This installs the three packages in the table below into the `.venv`, using its own Python. It can take a minute or two.
+   - **Went well:** the last line starts with `Successfully installed` and names `pymupdf`, `rapidocr` and `onnxruntime`, among others.
+   - **If you see** red `ERROR:` lines: the last one usually names the package that failed. Check your internet connection and run the line again.
+   - **The window:** keep it open for 3.3, or close it: 3.3 starts with `cd C:\Tools\pdf-ocr`.
 
 The package names, and the names you import them by:
 
@@ -250,6 +294,8 @@ if __name__ == "__main__":
     convert(Path(sys.argv[1]))
 ```
 
+Before You Start shows how to save it with Notepad.
+
 What each part does:
 
 - **`page.get_text()`** reads the page's text layer. If there's enough of it, the page is used as it is, and OCR is skipped.
@@ -264,6 +310,12 @@ cd C:\Tools\pdf-ocr
 ```
 
 It writes `book.md` beside the PDF, with a `## Page N` heading for each page, and prints its progress as it goes.
+
+Run it in PowerShell. `cd C:\Tools\pdf-ocr` moves into the tool's folder (you're already there if the window from 3.1 is still open). The second line runs the script with the tool's own Python, on the PDF you give it. Paste your PDF's path from **Copy as path** in place of `"<your-folder>\book.pdf"`, quotes and all.
+
+- **Went well:** one line per page, such as `Page 1 of 300`, then `Wrote` and the path of the new `.md` file. The first run may pause before `Page 1` while RapidOCR downloads its model files.
+- **If you see** `No module named`: the packages aren't in this `.venv`. Run step 2 of 3.1 again in this folder. For `No module named 'frontend'`, see Troubleshooting.
+- **The window:** keep it open until `Wrote` appears. Closing it, or pressing **Ctrl+C**, stops the run, and no `.md` file is written. A long scanned book can take an hour or more (3.5).
 
 ### 3.4 Reading order and two-column pages
 
@@ -312,6 +364,7 @@ OCR doesn't change who owns the words. Text from a book you bought is a **privat
   ocrmypdf -l eng --skip-text input.pdf output.pdf
   ```
   `-l` picks the language, and `--skip-text` leaves pages that already have text alone. Newer versions also accept `--mode skip` for the same thing.
+  `uv tool install ocrmypdf` installs OCRmyPDF as a command of its own (it needs **uv**, a Python tool installer, first). Run the two `ocrmypdf` lines in PowerShell, opened in the folder that holds the PDF: each makes `output.pdf`, a searchable copy, and leaves `input.pdf` as it was. While it works it prints its progress, and it ends back at the prompt with `output.pdf` in the folder (unsure of the exact lines it prints). If it says `ocrmypdf` **is not recognized**, open a new PowerShell window, so it sees the new command, and try again.
 
 Pick the PyMuPDF and RapidOCR approach when you want the text itself, and OCRmyPDF when you want to keep a PDF.
 
@@ -331,15 +384,22 @@ Any Markdown converter works for the first step. This section uses **markdown-it
 
 ### 4.1 Install the packages
 
+Open PowerShell in the folder where you'll keep `md_to_pdf.py` and `print.css` (Before You Start shows how). It needs its own `.venv`: make one there as in Section 3.1, step 1.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pip install "markdown-it-py[linkify]" pypdf reportlab
 ```
 
 The `[linkify]` part adds `linkify-it-py`, which markdown-it-py's GitHub-like mode (`gfm-like`, with tables and strikethrough) needs. Quote it in PowerShell, as above.
 
+- **Went well:** the last line starts with `Successfully installed` and names `markdown-it-py`, `linkify-it-py`, `pypdf` and `reportlab`, among others.
+- **If you see** an error with `is not recognized`: this folder has no `.venv` yet. Make one (3.1, step 1) and run the line again.
+- **The window:** keep it open for 4.4.
+
 ### 4.2 A print stylesheet
 
 Save this as `print.css`, next to the script in 4.4. It sets the page size and margins, and stops code blocks and table rows from splitting across pages.
+Before You Start shows how to save it with Notepad.
 
 ```css
 @page { size: letter portrait; margin: 0.8in 0.85in; }
@@ -391,6 +451,17 @@ Test-Path .\page.pdf
 ```
 
 The `| Out-Null` makes PowerShell wait for Chrome to finish, and `Test-Path` should then print `True`.
+
+Run it in PowerShell, opened in the folder that holds the `page.html` you want to print. Line by line:
+- `$chrome = ...` saves Chrome's location in a variable, for this window only.
+- `$page = ...` turns `page.html`'s full path into the `file:///` address Chrome needs.
+- `$flags = @( ... )` lists the flags from the table, plus where to write `page.pdf` (`$PWD` is the current folder) and the page to print.
+- `& $chrome @flags` runs Chrome with all of them, and `Test-Path .\page.pdf` checks the PDF was made.
+
+What you'll see:
+- **Went well:** the last line prints `True`, and `page.pdf` is in the folder.
+- **If you see** `False`, or an error with `is not recognized` on the `& $chrome` line: check `page.html` is in this folder, and that Chrome is at the `$chrome` path (the next paragraph lists other places). Fix the path and run all the lines again.
+- **The window:** can be closed. The variables are forgotten when it closes.
 
 If Chrome was installed for your account only, it's in `%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe`. Edge takes the same flags, at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`. On macOS, Chrome is `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, and on Linux usually `google-chrome`.
 
@@ -480,6 +551,13 @@ Run it:
 .\.venv\Scripts\python.exe md_to_pdf.py "<your-folder>\guide.md"
 ```
 
+Run it in the PowerShell window from 4.1, in the folder with `md_to_pdf.py`, `print.css` and the `.venv`. Paste your Markdown file's path from **Copy as path** in place of `"<your-folder>\guide.md"`. It writes `guide.pdf` beside `guide.md`.
+
+- **Went well:** after a few seconds it prints `Wrote` and the new PDF's path.
+- **If you see** `No browser wrote a PDF. The old PDF was left as it was.`: neither Chrome nor Edge is at the paths in `BROWSERS`, or both failed. Check where your browser is (4.3) and fix its path in the script.
+- **If you see** `No module named 'markdown_it'` (or `pypdf`, or `reportlab`): run the 4.1 install line again in this folder.
+- **The window:** keep it open until `Wrote` appears, then it can be closed.
+
 ### 4.5 How the page numbers work
 
 Chrome's own footer is turned off, because it prints the file's address. Instead, `number_pages`:
@@ -500,6 +578,7 @@ The same trick adds any stamp or footer, such as a title or a "Draft" label. rep
 - **Watch relative image paths.** The HTML is written to a temporary folder, so `![](images/a.png)` won't be found there. Make image paths absolute, or inline them as above.
 - **Add heading ids if the Markdown links to its own headings.** markdown-it-py doesn't add ids to headings by default, so a Contents list of `#section` links won't work in the PDF. A small markdown-it-py rule that gives each heading a GitHub-style id fixes that.
 - **Mark PDFs as binary in Git.** Add this line to your repository's `.gitattributes`, so Git never changes their line endings or tries to show them as text:
+  (`.gitattributes` is a plain text file in the repository's top folder. If there isn't one, make it with Notepad, as in Before You Start, with **All files** chosen.)
   ```
   *.pdf binary
   ```
@@ -549,16 +628,20 @@ LibreOffice, the free office suite, can convert Word, Excel, PowerPoint and its 
 
 The command is `soffice`. On Windows, use **`soffice.com`**, which is the console version: the terminal waits until the conversion has finished and shows any messages. With `soffice.exe`, PowerShell can move on before the PDF exists.
 
+Open PowerShell in the folder that holds your Word files (Before You Start shows how). The commands in 5.1 work from anywhere, and the ones in 5.2 to 5.4 use the files in that folder.
+
 - **Default install:** `C:\Program Files\LibreOffice\program\soffice.com`
 - **Installed somewhere else:** the installer records its folder in the registry. This prints the `program` folder, wherever LibreOffice is:
   ```powershell
   $key = "HKLM:\SOFTWARE\LibreOffice\UNO\InstallPath"
   (Get-ItemProperty $key).'(default)'
   ```
+  `$key` holds the registry location LibreOffice's installer writes to, and `Get-ItemProperty` reads its main value (`'(default)'`). It prints a folder ending in `program`. If it says `Cannot find path`, the installer didn't record it: search instead, as below.
 - **Or search for it:**
   ```powershell
   Get-ChildItem C:\, D:\ -Recurse -Filter soffice.com -ErrorAction SilentlyContinue
   ```
+  This looks in every folder on drives C: and D: for `soffice.com`. `-Recurse` goes into every subfolder, and `-ErrorAction SilentlyContinue` hides errors about folders you can't open. It can take several minutes. The folder is shown after `Directory:`, above the file's name.
 
 Save the full path in a variable for the commands below, and check it works:
 
@@ -567,6 +650,12 @@ $lo = (Get-ItemProperty "HKLM:\SOFTWARE\LibreOffice\UNO\InstallPath").'(default)
 $soffice = Join-Path $lo "soffice.com"
 & $soffice --version
 ```
+
+The first line reads the `program` folder into `$lo`, the second adds `soffice.com` to it, and the third runs it (`&` runs the program whose path is in the variable) to print LibreOffice's version.
+
+- **Went well:** a line starting with `LibreOffice` and a version number.
+- **If you see** `Cannot find path`: set `$soffice` by hand to the full path you found, in quotes, such as `$soffice = "C:\Program Files\LibreOffice\program\soffice.com"`, then run `& $soffice --version` again.
+- **The window:** keep it open for 5.2 to 5.4. `$soffice` is forgotten when it closes: in a new window, run these lines again.
 
 On macOS it's `/Applications/LibreOffice.app/Contents/MacOS/soffice`. On Linux, it's usually on the PATH as `soffice` or `libreoffice`.
 
@@ -581,6 +670,10 @@ On macOS it's `/Applications/LibreOffice.app/Contents/MacOS/soffice`. On Linux, 
 - **`--headless`** runs without a window. `--convert-to` implies it, but it does no harm to say so.
 
 The PDF keeps the document's name, so `report.docx` becomes `report.pdf`.
+
+- **Went well:** it prints a line starting with `convert`, naming the Word file and the new PDF, and the PDF is in the output folder.
+- **If you see** `Error: source file could not be loaded`: the Word file's name or path is wrong. Check it, or paste its path from **Copy as path**.
+- **If it returns at once and prints nothing,** with no PDF: LibreOffice is already running (5.4).
 
 ### 5.3 Convert many files
 
@@ -598,6 +691,8 @@ Get-ChildItem *.docx | ForEach-Object {
 }
 ```
 
+`Get-ChildItem *.docx` lists every Word file in the current folder, and `ForEach-Object { ... }` runs the conversion once for each (`$_.FullName` is that file's full path). Each conversion prints its own `convert` line. Keep the window open until it's back at the prompt.
+
 **Run conversions one after another, never several at once.** Because `soffice.com` waits for each conversion, the loop above already does that.
 
 ### 5.4 Close LibreOffice first
@@ -612,6 +707,8 @@ LibreOffice normally runs as one instance per user profile. If it's already open
    ```
    The first run with a new profile folder is slower, because LibreOffice sets it up.
 
+To close the Quickstarter: click the **^** arrow at the right end of the taskbar, by the clock, right-click the LibreOffice icon, and choose its exit option (unsure of the label). In option 2, `-env:UserInstallation=...` tells LibreOffice to keep this run's settings in `C:\Temp\lo-convert` instead of your normal profile, so an open copy can't take the job.
+
 ### 5.5 What to expect
 
 - **Layout can shift a little.** LibreOffice reads Word files very well, but not identically to Word. If a document uses fonts you don't have installed, LibreOffice swaps in similar ones, which can move line and page breaks. Install the fonts, or check the PDF by eye.
@@ -623,11 +720,14 @@ LibreOffice normally runs as one instance per user profile. If it's already open
 
 ### 6.1 Python: python-docx
 
+Do these steps in PowerShell, opened in your project's folder (Before You Start), with its own `.venv` (3.1, step 1).
+
 1. Install it into a virtual environment. The package is **`python-docx`**, but you import it as **`docx`**:
    ```powershell
    .\.venv\Scripts\python.exe -m pip install python-docx
    ```
    Don't install the package called `docx`. That's a different, very old project.
+   - **Went well:** the last line starts with `Successfully installed` and names `python-docx`.
 2. Create a document:
    ```python
    from docx import Document
@@ -641,6 +741,7 @@ LibreOffice normally runs as one instance per user profile. If it's already open
    table.cell(0, 1).text = "Done"
    doc.save("report.docx")
    ```
+   To run it, save it in the same folder as a `.py` file, such as `make_report.py`, and run `.\.venv\Scripts\python.exe make_report.py`. It prints nothing, and `report.docx` appears in the folder. Open it in Word or LibreOffice to check.
 3. Edit an existing one, by opening it instead of starting blank:
    ```python
    from docx import Document
@@ -652,15 +753,22 @@ LibreOffice normally runs as one instance per user profile. If it's already open
    doc.save("report-updated.docx")
    ```
    Setting `para.text` replaces the whole paragraph, including its bold or italic parts. To keep formatting, change the text of individual runs (`para.runs`) instead.
+   Save and run it the same way as step 2. It writes `report-updated.docx` and leaves `report.docx` as it was. The window can be closed after each run.
 
 > **`ModuleNotFoundError: No module named 'docx'`** almost always means a different Python is running your script than the one you installed into. Run the script with the virtual environment's own Python, as in step 1. [Python and Node Tool Environments](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments#6-run-a-venv-without-activating-it) explains running a venv's Python by its full path.
 
 ### 6.2 Node.js: the docx package
 
+This needs Node.js ([Python and Node Tool Environments](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments) shows how to install it). Open PowerShell in your project's folder (Before You Start).
+
 1. In your project folder:
    ```powershell
    npm install docx
    ```
+   This downloads the docx package into a `node_modules` folder in your project, and records it in `package.json`.
+   - **Went well:** a line starting with `added` and a number of packages, and `found 0 vulnerabilities`.
+   - **If you see** `npm` **is not recognized**: Node.js isn't installed, or this window was opened before it was. Install it, then open a new PowerShell window.
+   - **If you see** `running scripts is disabled on this system`: PowerShell is blocking npm's script. Type `npm.cmd` instead of `npm`, which runs the same program.
 2. Save this as `make-doc.mjs`:
    ```js
    import fs from "node:fs";
@@ -687,6 +795,10 @@ LibreOffice normally runs as one instance per user profile. If it's already open
    ```powershell
    node make-doc.mjs
    ```
+   This runs the file with Node.js.
+   - **Went well:** it prints nothing, and `report.docx` appears in the folder.
+   - **If you see** `Cannot find package 'docx'`: step 1 ran in a different folder. Run it again here.
+   - **The window:** can be closed once it's back at the prompt.
 
 The `docx` package builds new documents. To fill in an existing Word file, it has `patchDocument`, which replaces placeholders written like `{{name}}` in a template.
 
